@@ -4,9 +4,10 @@
 #include "Robot_Sensors.h"
 #include "Board_Sensors.h"
 
-constexpr int LOOP_DELAY = 1000;
+constexpr int STEER_DELAY = 1000;
 constexpr int SENSOR_DELAY = 3000;
-static int timer = 0;
+static int lastSteer = 0;
+static int lastSensor = 0;
 
 /* 
 Notes for self later:
@@ -52,26 +53,27 @@ void loop() {
         -If search complete and no line found, wait for 
   */
 
-  delay(LOOP_DELAY);
-  timer += LOOP_DELAY;
+  if (millis() - lastSteer >= STEER_DELAY) {
+    //SensorTestCycle();
+    Serial.print("LeftLight:");
+    Serial.print(GetLeftSensor());
+    Serial.print(",");
+    Serial.print("CentreLight:");
+    Serial.print(GetCentreSensor());
+    Serial.print(",");
+    Serial.print("RightLight:");
+    Serial.print(GetRightSensor());
+    Serial.println();
 
-  //SensorTestCycle();
-  Serial.print("LeftLight:");
-  Serial.print(GetLeftSensor());
-  Serial.print(",");
-  Serial.print("CentreLight:");
-  Serial.print(GetCentreSensor());
-  Serial.print(",");
-  Serial.print("RightLight:");
-  Serial.print(GetRightSensor());
-  Serial.println();
-  
-  //RunSteering();
-  SetMovement(1,1);
+    //RunSteering();
+    SetMovement(1,1);
+
+    lastSteer = millis();
+  }
 
   //Run the board sensors less often
-  if (timer >= SENSOR_DELAY) {
-    timer -= SENSOR_DELAY;
+  if (millis() - lastSensor >= SENSOR_DELAY) {
     SensorTestCycle();
+    lastSensor = millis();
   }
 }

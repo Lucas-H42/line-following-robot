@@ -20,12 +20,9 @@ MPU6050 IMU(Wire);
 BoardTelemetry telemetry;
 
 float calcAltitude(float pressurePa) {
-  float hPa = 0;
-  float altitudeFeet = 0;
-  float altitudeMeters = 0;
-  hPa = 0.01 * pressurePa;
-  altitudeFeet = (1 - pow(hPa / 1013.25, 0.190284)) * 145366.45;
-  altitudeMeters = 0.3048 * altitudeFeet;
+  float hPa = 0.01 * pressurePa;
+  float altitudeFeet = (1 - pow(hPa / 1013.25, 0.190284)) * 145366.45;
+  float altitudeMeters = 0.3048 * altitudeFeet;
   return altitudeMeters;
 }
 

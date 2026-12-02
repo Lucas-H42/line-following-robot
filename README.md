@@ -1,7 +1,8 @@
 # Line-Following Robot
-This is the repo with the code for my line-following robot project for 3ELT. 
 
-It uses the Waikato Uni CanSat Flight Computer instead of a normal Arduino because: 
+This is the repo with the code for my line-following robot project for 3ELT.
+
+It uses the Waikato Uni CanSat Flight Computer instead of a normal Arduino because:
 
 1. We _were_ going to participate, then my teammates decided to give up a week after agreeing to continue, and
 2. I wanted to make my life difficult.

@@ -8,22 +8,24 @@
 #define SONIC_ECHO PA7
 
 void SetupRobotSensors() {
-  pinMode(LIGHT_L, INPUT);
-  pinMode(LIGHT_C, INPUT);
-  pinMode(LIGHT_R, INPUT);
+    pinMode(LIGHT_L, INPUT);
+    pinMode(LIGHT_C, INPUT);
+    pinMode(LIGHT_R, INPUT);
 
-  pinMode(SONIC_TRIG, OUTPUT);
-  pinMode(SONIC_ECHO, INPUT);
+    pinMode(SONIC_TRIG, OUTPUT);
+    pinMode(SONIC_ECHO, INPUT);
 }
 
 int GetLeftLine() {
-  return !digitalRead(LIGHT_L);
+    return !digitalRead(LIGHT_L);
 }
+
 int GetCentreLine() {
-  return !digitalRead(LIGHT_C);
+    return !digitalRead(LIGHT_C);
 }
+
 int GetRightLine() {
-  return !digitalRead(LIGHT_R);
+    return !digitalRead(LIGHT_R);
 }
 
 //The check and movement logic

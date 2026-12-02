@@ -4,6 +4,7 @@
 #include <Arduino.h>
 
 void SetupBoardSensors();
+
 void SensorTestCycle();
 
 #endif

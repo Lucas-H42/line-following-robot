@@ -39,101 +39,98 @@ float accelAngZ;
 
 //Check if the component of the appropriate name has started
 bool IsComponentReady(String componentName) {
-  if (componentName == MPU_ID && IMU.begin()) {
-    return true;
-  }
-  else if (componentName == BMP_ID && barometer.begin()) {
-    return true;
-  }
-  /*else if (componentName == GPS_ID && ) {
-    return true;
-  }
-  else if (componentName == RADIO_ID && ) {
-    return true;
-  }*/
-  else {
-    return false;
-  }
+    if (componentName == MPU_ID && IMU.begin()) {
+        return true;
+    } else if (componentName == BMP_ID && barometer.begin()) {
+        return true;
+    }
+    /*else if (componentName == GPS_ID && ) {
+      return true;
+    }
+    else if (componentName == RADIO_ID && ) {
+      return true;
+    }*/
+    else {
+        return false;
+    }
 }
 
 void UseBMP() {
-  //Get and print the temperature
-  Serial.print("Temperature(degC):");
-	temp = barometer.readTemperature();
-  Serial.print(temp);
-  Serial.print(",");
+    //Get and print the temperature
+    Serial.print("Temperature(degC):");
+    temp = barometer.readTemperature();
+    Serial.print(temp);
+    Serial.print(",");
 
-  //Get and print the pressure
-  Serial.print("Pressure(hPa):");
-  pressure = barometer.readPressure() / 100;
-  Serial.print(pressure);
-  Serial.print(",");
+    //Get and print the pressure
+    Serial.print("Pressure(hPa):");
+    pressure = barometer.readPressure() / 100;
+    Serial.print(pressure);
+    Serial.print(",");
 }
 
 void UseMPU() {
-
 }
 
 void TransmitData() {
-  
 }
 
 float calcAltitude(int pressurePa) {
-  float hPa = 0;
-  float altitudeFeet = 0;
-  float altitudeMeters = 0;
-  hPa = 0.01 * pressurePa;
-  altitudeFeet = ((1 - pow((hPa / 1013.25), 0.190284)) * 145366.45);
-  altitudeMeters = 0.3048 * altitudeFeet;
-  return(altitudeMeters);
+    float hPa = 0;
+    float altitudeFeet = 0;
+    float altitudeMeters = 0;
+    hPa = 0.01 * pressurePa;
+    altitudeFeet = ((1 - pow((hPa / 1013.25), 0.190284)) * 145366.45);
+    altitudeMeters = 0.3048 * altitudeFeet;
+    return (altitudeMeters);
 }
 
 //To start a component, name component
 void StartComponent(String component) {
-  //Try test for the first time
-  int counter = 1;
-  Serial.print("Attempting to start ");
-  Serial.println(component);
-  //If it's not ready
-  while (!IsComponentReady(component)) {
-    //Test repeatedly, showing an error every 100 tries
-    if (counter % 100 == 0) {
-      Serial.print("Failed ");
-      Serial.print(counter);
-      Serial.println(" times");
+    //Try test for the first time
+    int counter = 1;
+    Serial.print("Attempting to start ");
+    Serial.println(component);
+    //If it's not ready
+    while (!IsComponentReady(component)) {
+        //Test repeatedly, showing an error every 100 tries
+        if (counter % 100 == 0) {
+            Serial.print("Failed ");
+            Serial.print(counter);
+            Serial.println(" times");
+        }
+        delay(TEST_DELAY);
+        counter++;
     }
-    delay(TEST_DELAY);
-    counter++;
-  }
-  //When it's ready, show success
-  Serial.print(component);
-  Serial.print(" ready. ");
-  Serial.print("Tried ");
-  Serial.print(counter);
-  Serial.println(" time(s).");
+    //When it's ready, show success
+    Serial.print(component);
+    Serial.print(" ready. ");
+    Serial.print("Tried ");
+    Serial.print(counter);
+    Serial.println(" time(s).");
 }
 
 void SetupBoardSensors() {
-  //Set up MPU6050
-  StartComponent(MPU_ID);
-  Serial.println("Calculating offsets, do not move the board...");
-  delay(1000);
-  IMU.calcOffsets();
-  Serial.println("Calculation complete. MPU6050 initialised successfully.");
+    //Set up MPU6050
+    StartComponent(MPU_ID);
+    Serial.println("Calculating offsets, do not move the board...");
+    delay(1000);
+    IMU.calcOffsets();
+    Serial.println("Calculation complete. MPU6050 initialised successfully.");
 
-  //Set up BMP180
-  Wire.begin();
-  StartComponent(BMP_ID);
-  barometer.resetToDefaults();
-  barometer.setSamplingMode(BMP180MI::MODE_UHR);
-  Serial.println("BMP180 initialised successfully.");
+    //Set up BMP180
+    Wire.begin();
+    StartComponent(BMP_ID);
+    barometer.resetToDefaults();
+    barometer.setSamplingMode(BMP180MI::MODE_UHR);
+    Serial.println("BMP180 initialised successfully.");
 }
 
 void SensorTestCycle() {
-  Serial.println("Testing cycle: ");
-  UseBMP();
-  //UseMPU();
-  //UseGPS();
-  //TransmitData();
-  Serial.println();
+    Serial.println("Testing cycle: ");
+    UseBMP();
+    //UseMPU();
+    //UseGPS();
+    //TransmitData();
+    Serial.println();
 }

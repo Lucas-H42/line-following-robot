@@ -4,9 +4,13 @@
 #include <Arduino.h>
 
 void SetupRobotSensors();
+
 int GetLeftLine();
+
 int GetCentreLine();
+
 int GetRightLine();
+
 void RunSteering();
 
 #endif

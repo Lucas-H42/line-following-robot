@@ -7,8 +7,8 @@
 #define SONIC_TRIG PA6
 #define SONIC_ECHO PA7
 
-int MAX_SEARCH = 50;
-bool hasSearched = false;
+static int MAX_SEARCH = 120;
+static bool hasSearched = false;
 
 void SetupRobotSensors() {
     pinMode(LIGHT_L, INPUT);
@@ -32,8 +32,8 @@ int GetRightLine() {
 }
 
 void LineSearch() {
-    int search = 0;
-    SetMovement(20, -20);
+    int search = 1;
+    SetMovement(30, -30);
     //Could use imu for orientation (360 degrees) instead of just a timer?
     //Search for a line
     while (search < MAX_SEARCH && !GetLeftLine() && !GetCentreLine() && !GetRightLine()) {
@@ -43,17 +43,22 @@ void LineSearch() {
         search++;
     }
     SetMovement(0, 0);
+    hasSearched = true;
+    if (!GetLeftLine() && !GetCentreLine() && !GetRightLine()) {
+        Serial.println("Search FAILED");
+        return;
+    }
+    Serial.println("Search COMPLETED");
     //Align to a found line
     while (!GetCentreLine()) {
         if (GetLeftLine()) {
-            SetMovement(-10, 10);
+            SetMovement(-20, 20);
         } else if (GetRightLine()) {
-            SetMovement(10, -10);
+            SetMovement(20, -20);
         }
         delay(10);
         SetMovement(0, 0);
     }
-    hasSearched = true;
 }
 
 //The check and movement logic

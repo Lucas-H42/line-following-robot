@@ -46,9 +46,9 @@ void LineSearch() {
     //Align to a found line
     while (!GetCentreLine()) {
         if (GetLeftLine()) {
-            SetMovement(-20, 20);
+            SetMovement(-10, 10);
         } else if (GetRightLine()) {
-            SetMovement(20, -20);
+            SetMovement(10, -10);
         }
         delay(10);
         SetMovement(0, 0);

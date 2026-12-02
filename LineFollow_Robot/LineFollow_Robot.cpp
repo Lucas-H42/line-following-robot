@@ -5,7 +5,7 @@
 #include "Board_Sensors.h"
 
 const int TEST_DELAY = 50;
-const int LOOP_DELAY = 1000;
+const int LOOP_DELAY = 100;
 
 /* 
 Notes for self later:

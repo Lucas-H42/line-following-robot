@@ -28,15 +28,18 @@ int GetRightLine() {
 
 //The check and movement logic
 void RunSteering() {
+  // IMPORTANT NOTE:
+  // Sensor appears to be unable to reliably trigger when further from the ground.
+  // Resulting suggestion: move sensor closer to ground.
   if (GetLeftLine() && !GetRightLine()) {
     Serial.println("Steering LEFT");
-    SetMovement(70,100); //If left is triggered, go left
+    SetMovement(30,50); //If left is triggered, go left
   } else if (GetRightLine() & !GetLeftLine()) {
     Serial.println("Steering RIGHT");
-    SetMovement(100,70); //If right is triggered, go right
+    SetMovement(50,30); //If right is triggered, go right
   } else if (GetCentreLine()) {
     Serial.println("Steering CENTER");
-    SetMovement(100,100); //If the center sensor is on the line (and neither of the others happened), just keep going
+    SetMovement(50,50); //If the center sensor is on the line (and neither of the others happened), just keep going
   } else {
     Serial.println("STATIONARY");
     SetMovement(0,0); //If anything else (nothing, or some weird unexpected combo), don't do anything

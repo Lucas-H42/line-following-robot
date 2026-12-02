@@ -11,6 +11,7 @@
 constexpr int MAX_SPEED = 255;
 constexpr float WHEEL_MAX = 100;
 constexpr float WHEEL_MIN = -1 * WHEEL_MAX;
+static int lastWheels[2] = {0, 0};
 
 void SetupWheels() {
     pinMode(L_FORWARD, OUTPUT);
@@ -24,6 +25,11 @@ void SetupWheels() {
 }
 
 void SetMovement(int lWheel, int rWheel) {
+    // Check if the new movement is the same as the last
+    // If so, ignore it
+    if (lastWheels[0] == lWheel && lastWheels[1] == rWheel)
+    { return; }
+
     //Values can be -100 to 100, as a % of top speed
     Serial.print("L Wheel drctn: ");
     if (lWheel > 0) {
@@ -41,6 +47,7 @@ void SetMovement(int lWheel, int rWheel) {
     }
     int lPWM = abs(constrain(lWheel, WHEEL_MIN, WHEEL_MAX)) * MAX_SPEED / WHEEL_MAX;
     analogWrite(L_SPEED, lPWM);
+    lastWheels[0] = lWheel;
 
     Serial.print("\tR Wheel drctn: ");
     if (rWheel > 0) {
@@ -58,6 +65,7 @@ void SetMovement(int lWheel, int rWheel) {
     }
     int rPWM = abs(constrain(rWheel, WHEEL_MIN, WHEEL_MAX)) * MAX_SPEED / WHEEL_MAX;
     analogWrite(R_SPEED, rPWM);
+    lastWheels[1] = rWheel;
     Serial.println();
     Serial.print("LEFT speed: ");
     Serial.print(lPWM);

@@ -9,10 +9,10 @@ const int LOOP_DELAY = 100;
 
 /* 
 Notes for self later:
-  - Had to choose between one big .ino, multiple .ino's, and the .h/.cpp stuff
-  - Had to make sure I wasn't going to fry the board with 5V in a 3.3V spot
-  - Decided to add to git partway through (here)
-  - Migrated to CLion cause I wanted to make my life EVen harder!
+    - Had to choose between one big .ino, multiple .ino's, and the .h/.cpp stuff
+    - Had to make sure I wasn't going to fry the board with 5V in a 3.3V spot
+    - Decided to add to git partway through (here)
+    - Migrated to CLion cause I wanted to make my life EVen harder!
 */
 
 void setup() {

@@ -10,9 +10,7 @@
 static int MAX_SEARCH = 120;
 static bool hasSearched = false;
 
-float duration;
-float distance;
-const float soundSpeed = 0.0343; //cm per microsecond
+const float SPEED_OF_SOUND = 0.0343; //cm per microsecond
 
 void SetupRobotSensors() {
     pinMode(LIGHT_L, INPUT);
@@ -26,11 +24,9 @@ void SetupRobotSensors() {
 int GetLeftLine() {
     return !digitalRead(LIGHT_L);
 }
-
 int GetCentreLine() {
     return !digitalRead(LIGHT_C);
 }
-
 int GetRightLine() {
     return !digitalRead(LIGHT_R);
 }
@@ -95,7 +91,7 @@ float GetDistance() {
   digitalWrite(SONIC_TRIG, LOW);
   delayMicroseconds(2);
 
-  duration = pulseIn(SONIC_ECHO, HIGH);
-  distance = soundSpeed * duration/2;
+  float duration = pulseIn(SONIC_ECHO, HIGH);
+  float distance = SPEED_OF_SOUND * duration/2;
   return distance;
 }

@@ -6,12 +6,10 @@
 void SetupRobotSensors();
 
 int GetLeftLine();
-
 int GetCentreLine();
-
 int GetRightLine();
 
 void RunSteering();
-void GetDistance();
+float GetDistance();
 
 #endif

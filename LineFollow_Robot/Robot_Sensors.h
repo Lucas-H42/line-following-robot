@@ -10,6 +10,8 @@ int GetCentreLine();
 int GetRightLine();
 
 void RunSteering();
+
+void LineSearch();
 float GetDistance();
 
 #endif

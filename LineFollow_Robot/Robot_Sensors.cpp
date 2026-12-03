@@ -31,6 +31,32 @@ int GetRightLine() {
     return !digitalRead(LIGHT_R);
 }
 
+//The check and movement logic
+void RunSteering() {
+    // IMPORTANT NOTE:
+    // Sensor appears to be unable to reliably trigger when further from the ground.
+    // Resulting suggestion: move sensor closer to ground.
+    if (GetLeftLine() && !GetRightLine()) {
+        Serial.println("Steering LEFT");
+        SetMovement(30, 50); //If left is triggered, go left
+        hasSearched = false; //If it moves, allow it to search again
+    } else if (GetRightLine() & !GetLeftLine()) {
+        Serial.println("Steering RIGHT");
+        SetMovement(50, 30); //If right is triggered, go right
+        hasSearched = false;
+    } else if (GetCentreLine()) {
+        Serial.println("Steering CENTER");
+        SetMovement(50, 50); //If the center sensor is on the line (and neither of the others happened), just keep going
+        hasSearched = false;
+    } else if (!hasSearched) {
+        Serial.println("SEARCHING");
+        LineSearch(); //If anything else (nothing, or some weird unexpected combo), look for a new line
+    } else {
+        Serial.println("STATIONARY");
+        SetMovement(0, 0); //If anything else (nothing, or some weird unexpected combo), don't do anything
+    }
+}
+
 void LineSearch() {
     int search = 1;
     SetMovement(30, -30);
@@ -58,32 +84,6 @@ void LineSearch() {
         }
         delay(10);
         SetMovement(0, 0);
-    }
-}
-
-//The check and movement logic
-void RunSteering() {
-    // IMPORTANT NOTE:
-    // Sensor appears to be unable to reliably trigger when further from the ground.
-    // Resulting suggestion: move sensor closer to ground.
-    if (GetLeftLine() && !GetRightLine()) {
-        Serial.println("Steering LEFT");
-        SetMovement(30, 50); //If left is triggered, go left
-        hasSearched = false; //If it moves, allow it to search again
-    } else if (GetRightLine() & !GetLeftLine()) {
-        Serial.println("Steering RIGHT");
-        SetMovement(50, 30); //If right is triggered, go right
-        hasSearched = false;
-    } else if (GetCentreLine()) {
-        Serial.println("Steering CENTER");
-        SetMovement(50, 50); //If the center sensor is on the line (and neither of the others happened), just keep going
-        hasSearched = false;
-    } else if (!hasSearched) {
-        Serial.println("SEARCHING");
-        LineSearch(); //If anything else (nothing, or some weird unexpected combo), look for a new line
-    } else {
-        Serial.println("STATIONARY");
-        SetMovement(0, 0); //If anything else (nothing, or some weird unexpected combo), don't do anything
     }
 }
 

@@ -7,6 +7,9 @@
 #define SONIC_TRIG PA6
 #define SONIC_ECHO PA7
 
+static int MAX_SEARCH = 120;
+static bool hasSearched = false;
+
 void SetupRobotSensors() {
     pinMode(LIGHT_L, INPUT);
     pinMode(LIGHT_C, INPUT);
@@ -28,22 +31,58 @@ int GetRightLine() {
     return !digitalRead(LIGHT_R);
 }
 
+void LineSearch() {
+    int search = 1;
+    SetMovement(30, -30);
+    //Could use imu for orientation (360 degrees) instead of just a timer?
+    //Search for a line
+    while (search < MAX_SEARCH && !GetLeftLine() && !GetCentreLine() && !GetRightLine()) {
+        delay(50);
+        Serial.print("Search count: ");
+        Serial.println(search);
+        search++;
+    }
+    SetMovement(0, 0);
+    hasSearched = true;
+    if (!GetLeftLine() && !GetCentreLine() && !GetRightLine()) {
+        Serial.println("Search FAILED");
+        return;
+    }
+    Serial.println("Search COMPLETED");
+    //Align to a found line
+    while (!GetCentreLine()) {
+        if (GetLeftLine()) {
+            SetMovement(-20, 20);
+        } else if (GetRightLine()) {
+            SetMovement(20, -20);
+        }
+        delay(10);
+        SetMovement(0, 0);
+    }
+}
+
 //The check and movement logic
 void RunSteering() {
-  // IMPORTANT NOTE:
-  // Sensor appears to be unable to reliably trigger when further from the ground.
-  // Resulting suggestion: move sensor closer to ground.
-  if (GetLeftLine() && !GetRightLine()) {
-    Serial.println("Steering LEFT");
-    SetMovement(30,50); //If left is triggered, go left
-  } else if (GetRightLine() & !GetLeftLine()) {
-    Serial.println("Steering RIGHT");
-    SetMovement(50,30); //If right is triggered, go right
-  } else if (GetCentreLine()) {
-    Serial.println("Steering CENTER");
-    SetMovement(50,50); //If the center sensor is on the line (and neither of the others happened), just keep going
-  } else {
-    Serial.println("STATIONARY");
-    SetMovement(0,0); //If anything else (nothing, or some weird unexpected combo), don't do anything
-  }
+    // IMPORTANT NOTE:
+    // Sensor appears to be unable to reliably trigger when further from the ground.
+    // Resulting suggestion: move sensor closer to ground.
+    if (GetLeftLine() && !GetRightLine()) {
+        Serial.println("Steering LEFT");
+        SetMovement(30, 50); //If left is triggered, go left
+        hasSearched = false; //If it moves, allow it to search again
+    } else if (GetRightLine() & !GetLeftLine()) {
+        Serial.println("Steering RIGHT");
+        SetMovement(50, 30); //If right is triggered, go right
+        hasSearched = false;
+    } else if (GetCentreLine()) {
+        Serial.println("Steering CENTER");
+        SetMovement(50, 50); //If the center sensor is on the line (and neither of the others happened), just keep going
+        hasSearched = false;
+    } else if (!hasSearched) {
+        Serial.println("SEARCHING");
+        LineSearch(); //If anything else (nothing, or some weird unexpected combo), look for a new line
+    } else {
+        Serial.println("STATIONARY");
+        SetMovement(0, 0); //If anything else (nothing, or some weird unexpected combo), don't do anything
+    }
 }

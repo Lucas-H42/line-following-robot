@@ -4,8 +4,9 @@
 #include "Robot_Sensors.h"
 #include "Board_Sensors.h"
 
-const int TEST_DELAY = 50;
-const int LOOP_DELAY = 100;
+constexpr int TEST_DELAY = 50;
+constexpr int LOOP_DELAY = 100;
+constexpr int MAX_SERIAL = 100;
 
 /* 
 Notes for self later:
@@ -28,6 +29,9 @@ void setup() {
     Serial.begin(115200);
     int serialCount = 1;
     while (!Serial) {
+        if (serialCount == MAX_SERIAL) {
+            break;
+        }
         delay(TEST_DELAY);
         serialCount++;
     }

@@ -10,6 +10,9 @@
 static int MAX_SEARCH = 120;
 static bool hasSearched = false;
 
+constexpr float SPEED_OF_SOUND = 0.0343; //cm per microsecond
+constexpr float SAFE_DIST = 15;
+
 void SetupRobotSensors() {
     pinMode(LIGHT_L, INPUT);
     pinMode(LIGHT_C, INPUT);
@@ -29,6 +32,39 @@ int GetCentreLine() {
 
 int GetRightLine() {
     return !digitalRead(LIGHT_R);
+}
+
+//The check and movement logic
+void RunSteering() {
+    // IMPORTANT NOTE:
+    // Sensor appears to be unable to reliably trigger when further from the ground.
+    // Resulting suggestion: move sensor closer to ground. <--DONE
+
+    //Stop if too close to something
+    if (GetDistance() <= SAFE_DIST) {
+        SetMovement(0, 0);
+        return;
+    }
+
+    if (GetLeftLine() && !GetRightLine()) {
+        Serial.println("Steering LEFT");
+        SetMovement(30, 50); //If left is triggered, go left
+        hasSearched = false; //If it moves, allow it to search again
+    } else if (GetRightLine() & !GetLeftLine()) {
+        Serial.println("Steering RIGHT");
+        SetMovement(50, 30); //If right is triggered, go right
+        hasSearched = false;
+    } else if (GetCentreLine()) {
+        Serial.println("Steering CENTER");
+        SetMovement(50, 50); //If the center sensor is on the line (and neither of the others happened), just keep going
+        hasSearched = false;
+    } else if (!hasSearched) {
+        Serial.println("SEARCHING");
+        LineSearch(); //If anything else (nothing, or some weird unexpected combo), look for a new line
+    } else {
+        Serial.println("STATIONARY");
+        SetMovement(0, 0); //If anything else (nothing, or some weird unexpected combo), don't do anything
+    }
 }
 
 void LineSearch() {
@@ -52,37 +88,25 @@ void LineSearch() {
     //Align to a found line
     while (!GetCentreLine()) {
         if (GetLeftLine()) {
-            SetMovement(-20, 20);
+            SetMovement(0, 25);
         } else if (GetRightLine()) {
-            SetMovement(20, -20);
+            SetMovement(25, 0);
         }
         delay(10);
         SetMovement(0, 0);
     }
 }
 
-//The check and movement logic
-void RunSteering() {
-    // IMPORTANT NOTE:
-    // Sensor appears to be unable to reliably trigger when further from the ground.
-    // Resulting suggestion: move sensor closer to ground.
-    if (GetLeftLine() && !GetRightLine()) {
-        Serial.println("Steering LEFT");
-        SetMovement(30, 50); //If left is triggered, go left
-        hasSearched = false; //If it moves, allow it to search again
-    } else if (GetRightLine() & !GetLeftLine()) {
-        Serial.println("Steering RIGHT");
-        SetMovement(50, 30); //If right is triggered, go right
-        hasSearched = false;
-    } else if (GetCentreLine()) {
-        Serial.println("Steering CENTER");
-        SetMovement(50, 50); //If the center sensor is on the line (and neither of the others happened), just keep going
-        hasSearched = false;
-    } else if (!hasSearched) {
-        Serial.println("SEARCHING");
-        LineSearch(); //If anything else (nothing, or some weird unexpected combo), look for a new line
-    } else {
-        Serial.println("STATIONARY");
-        SetMovement(0, 0); //If anything else (nothing, or some weird unexpected combo), don't do anything
-    }
+float GetDistance() {
+    digitalWrite(SONIC_TRIG, LOW);
+    delayMicroseconds(2);
+    digitalWrite(SONIC_TRIG, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(SONIC_TRIG, LOW);
+
+    float duration = pulseIn(SONIC_ECHO, HIGH);
+    float distance = SPEED_OF_SOUND * duration / 2;
+    Serial.print("DISTANCE: ");
+    Serial.println(distance);
+    return distance;
 }

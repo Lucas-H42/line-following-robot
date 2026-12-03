@@ -10,7 +10,8 @@
 static int MAX_SEARCH = 120;
 static bool hasSearched = false;
 
-const float SPEED_OF_SOUND = 0.0343; //cm per microsecond
+constexpr float SPEED_OF_SOUND = 0.0343; //cm per microsecond
+constexpr float SAFE_DIST = 20;
 
 void SetupRobotSensors() {
     pinMode(LIGHT_L, INPUT);
@@ -35,7 +36,14 @@ int GetRightLine() {
 void RunSteering() {
     // IMPORTANT NOTE:
     // Sensor appears to be unable to reliably trigger when further from the ground.
-    // Resulting suggestion: move sensor closer to ground.
+    // Resulting suggestion: move sensor closer to ground. <--DONE
+
+    //Stop if too close to something
+    if (GetDistance() <= SAFE_DIST) {
+        SetMovement(0, 0);
+        return;
+    }
+
     if (GetLeftLine() && !GetRightLine()) {
         Serial.println("Steering LEFT");
         SetMovement(30, 50); //If left is triggered, go left

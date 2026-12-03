@@ -11,7 +11,7 @@ static int MAX_SEARCH = 120;
 static bool hasSearched = false;
 
 constexpr float SPEED_OF_SOUND = 0.0343; //cm per microsecond
-constexpr float SAFE_DIST = 10;
+constexpr float SAFE_DIST = 15;
 
 void SetupRobotSensors() {
     pinMode(LIGHT_L, INPUT);
@@ -88,9 +88,9 @@ void LineSearch() {
     //Align to a found line
     while (!GetCentreLine()) {
         if (GetLeftLine()) {
-            SetMovement(-20, 20);
+            SetMovement(0, 25);
         } else if (GetRightLine()) {
-            SetMovement(20, -20);
+            SetMovement(25, 0);
         }
         delay(10);
         SetMovement(0, 0);
@@ -106,6 +106,7 @@ float GetDistance() {
 
     float duration = pulseIn(SONIC_ECHO, HIGH);
     float distance = SPEED_OF_SOUND * duration / 2;
+    Serial.print("DISTANCE: ");
     Serial.println(distance);
     return distance;
 }

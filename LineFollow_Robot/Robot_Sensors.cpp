@@ -48,11 +48,11 @@ void RunSteering() {
 
     if (GetLeftLine() && !GetRightLine()) {
         Serial.println("Steering LEFT");
-        SetMovement(30, 50); //If left is triggered, go left
+        SetMovement(20, 50); //If left is triggered, go left
         hasSearched = false; //If it moves, allow it to search again
     } else if (GetRightLine() & !GetLeftLine()) {
         Serial.println("Steering RIGHT");
-        SetMovement(50, 30); //If right is triggered, go right
+        SetMovement(50, 20); //If right is triggered, go right
         hasSearched = false;
     } else if (GetCentreLine()) {
         Serial.println("Steering CENTER");
@@ -69,7 +69,7 @@ void RunSteering() {
 
 void LineSearch() {
     int search = 1;
-    SetMovement(30, -30);
+    SetMovement(-35, 35);
     //Could use imu for orientation (360 degrees) instead of just a timer?
     //Search for a line
     while (search < MAX_SEARCH && !GetLeftLine() && !GetCentreLine() && !GetRightLine()) {
@@ -88,9 +88,9 @@ void LineSearch() {
     //Align to a found line
     while (!GetCentreLine()) {
         if (GetLeftLine()) {
-            SetMovement(0, 25);
+            SetMovement(0, 30);
         } else if (GetRightLine()) {
-            SetMovement(25, 0);
+            SetMovement(30, 0);
         }
         delay(10);
         SetMovement(0, 0);

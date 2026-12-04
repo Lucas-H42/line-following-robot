@@ -11,7 +11,7 @@
 constexpr int MAX_SPEED = 255;
 constexpr float WHEEL_MAX = 100;
 constexpr float WHEEL_MIN = -1 * WHEEL_MAX;
-static int lastWheels[2] = {0, 0};
+static int lastWheels[2] = {-1, -1}; //To be safe (so it will init at 0)
 
 void SetupWheels() {
     pinMode(L_FORWARD, OUTPUT);
@@ -24,7 +24,7 @@ void SetupWheels() {
     SetMovement(0, 0);
 }
 
-void SetMovement(int lWheel, int rWheel) {
+void SetMovement(const int lWheel, const int rWheel) {
     // Check if the new movement is the same as the last
     // If so, ignore it
     if (lastWheels[0] == lWheel && lastWheels[1] == rWheel)
@@ -45,7 +45,7 @@ void SetMovement(int lWheel, int rWheel) {
         digitalWrite(L_BACK, LOW);
         Serial.print("NONE");
     }
-    int lPWM = abs(constrain(lWheel, WHEEL_MIN, WHEEL_MAX)) * MAX_SPEED / WHEEL_MAX;
+    const int lPWM = abs(constrain(lWheel, WHEEL_MIN, WHEEL_MAX)) * MAX_SPEED / WHEEL_MAX;
     analogWrite(L_SPEED, lPWM);
     lastWheels[0] = lWheel;
 
@@ -63,7 +63,7 @@ void SetMovement(int lWheel, int rWheel) {
         digitalWrite(R_BACK, LOW);
         Serial.print("NONE");
     }
-    int rPWM = abs(constrain(rWheel, WHEEL_MIN, WHEEL_MAX)) * MAX_SPEED / WHEEL_MAX;
+    const int rPWM = abs(constrain(rWheel, WHEEL_MIN, WHEEL_MAX)) * MAX_SPEED / WHEEL_MAX;
     analogWrite(R_SPEED, rPWM);
     lastWheels[1] = rWheel;
     Serial.println();
